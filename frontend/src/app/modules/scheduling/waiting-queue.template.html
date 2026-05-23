@@ -1,0 +1,31 @@
+<div>
+  <h4 class="mb-3">Waiting Queue</h4>
+  <div class="card">
+    <div class="card-body">
+      <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+      <table class="table" ng-if="!$ctrl.loading">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Client</th>
+            <th>Service</th>
+            <th>Check-in Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="item in $ctrl.queue track by item.id">
+            <td>{{ item.position || ($index + 1) }}</td>
+            <td>{{ item.clientName || item.patientName || '-' }}</td>
+            <td>{{ item.serviceName || item.service || '-' }}</td>
+            <td>{{ (item.checkInTime || item.createdAt) | date:'medium' }}</td>
+            <td><span class="badge {{ $ctrl.getStatusClass(item.status) }}">{{ item.status || 'WAITING' }}</span></td>
+          </tr>
+          <tr ng-if="!$ctrl.queue.length">
+            <td colspan="5" class="text-center text-muted">Queue is empty.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

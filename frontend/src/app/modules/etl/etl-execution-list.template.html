@@ -1,0 +1,48 @@
+<div>
+  <h4 class="mb-3">ETL Executions</h4>
+  <div class="card">
+    <div class="card-body">
+      <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+      <table class="table" ng-if="!$ctrl.loading">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Job</th>
+            <th>Status</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Records</th>
+            <th>Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="exec in $ctrl.executions">
+            <td>{{ exec.id }}</td>
+            <td>{{ exec.jobName || exec.jobId || '-' }}</td>
+            <td><span class="badge {{ $ctrl.getStatusClass(exec.status) }}">{{ exec.status || 'PENDING' }}</span></td>
+            <td>{{ (exec.startTime || exec.startedAt) | date:'medium' }}</td>
+            <td>{{ (exec.endTime || exec.completedAt) | date:'medium' }}</td>
+            <td>{{ exec.recordsProcessed || exec.processedCount || 0 }}</td>
+            <td class="text-truncate" style="max-width: 150px;">{{ exec.errorMessage || '-' }}</td>
+          </tr>
+          <tr ng-if="!$ctrl.executions.length">
+            <td colspan="7" class="text-center text-muted">No executions found.</td>
+          </tr>
+        </tbody>
+      </table>
+      <nav ng-if="$ctrl.totalPages > 1">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" ng-class="{ disabled: $ctrl.page === 0 }">
+            <a class="page-link" href="#" ng-click="$ctrl.goToPage($ctrl.page - 1)">Previous</a>
+          </li>
+          <li class="page-item" ng-repeat="p in $ctrl.getPages() track by p" ng-class="{ active: $ctrl.page === p }">
+            <a class="page-link" href="#" ng-click="$ctrl.goToPage(p)">{{ p + 1 }}</a>
+          </li>
+          <li class="page-item" ng-class="{ disabled: $ctrl.page >= $ctrl.totalPages - 1 }">
+            <a class="page-link" href="#" ng-click="$ctrl.goToPage($ctrl.page + 1)">Next</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>

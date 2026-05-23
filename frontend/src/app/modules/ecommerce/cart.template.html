@@ -1,0 +1,44 @@
+<div>
+  <h4 class="mb-3">Shopping Cart</h4>
+  <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+  <div ng-if="!$ctrl.loading">
+    <div class="card" ng-if="$ctrl.cartItems.length">
+      <div class="card-body">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="item in $ctrl.cartItems">
+              <td>{{ item.productName || item.name || 'Product' }}</td>
+              <td>{{ (item.price || item.productPrice || 0) | currency }}</td>
+              <td>
+                <div class="input-group input-group-sm" style="max-width: 120px;">
+                  <button class="btn btn-outline-secondary" ng-click="$ctrl.updateQuantity(item, (item.quantity || 1) - 1)">-</button>
+                  <input type="number" class="form-control text-center" ng-model="item.quantity" ng-change="$ctrl.updateQuantity(item, item.quantity)" min="1" style="width: 40px;">
+                  <button class="btn btn-outline-secondary" ng-click="$ctrl.updateQuantity(item, (item.quantity || 1) + 1)">+</button>
+                </div>
+              </td>
+              <td>{{ ((item.price || item.productPrice || 0) * (item.quantity || 1)) | currency }}</td>
+              <td><button class="btn btn-sm btn-danger" ng-click="$ctrl.removeItem(item.id || item.productId)">Remove</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <h5 class="mb-0">Total: <strong>{{ $ctrl.cartTotal | currency }}</strong></h5>
+          <button class="btn btn-success btn-lg" ng-click="$ctrl.checkout()">Checkout</button>
+        </div>
+      </div>
+    </div>
+    <div ng-if="!$ctrl.cartItems.length" class="text-center py-5">
+      <p class="text-muted">Your cart is empty.</p>
+      <a class="btn btn-primary" ui-sref="ecommerce.products">Browse Products</a>
+    </div>
+  </div>
+</div>

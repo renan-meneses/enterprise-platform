@@ -1,0 +1,18 @@
+{
+  "name": "enterprise-platform-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "npx http-server ./src -p 4200 -c-1 --cors",
+    "build": "echo 'Static AngularJS app - no build required'"
+  },
+  "dependencies": {
+    "angular": "1.8.3",
+    "angular-ui-router": "1.0.30",
+    "sockjs-client": "1.6.1",
+    "stompjs": "2.3.3",
+    "@stomp/stompjs": "7.0.0"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.0"
+  }
+}

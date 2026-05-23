@@ -1,0 +1,35 @@
+<div>
+  <h4 class="mb-3">Orders</h4>
+  <div class="card">
+    <div class="card-body">
+      <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+      <table class="table" ng-if="!$ctrl.loading">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="order in $ctrl.orders">
+            <td>{{ order.orderNumber || order.id }}</td>
+            <td>{{ order.customerName || order.userName || '-' }}</td>
+            <td>{{ order.itemsCount || (order.items || []).length || 0 }}</td>
+            <td>{{ order.totalAmount || order.totalPrice || 0 | currency }}</td>
+            <td><span class="badge {{ $ctrl.getStatusClass(order.status) }}">{{ order.status || 'PENDING' }}</span></td>
+            <td>{{ (order.createdAt || order.orderDate) | date:'mediumDate' }}</td>
+            <td><a class="btn btn-sm btn-outline-primary" ui-sref="ecommerce.orders.detail({id: order.id})">View</a></td>
+          </tr>
+          <tr ng-if="!$ctrl.orders.length">
+            <td colspan="7" class="text-center text-muted">No orders found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

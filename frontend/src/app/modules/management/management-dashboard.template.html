@@ -1,0 +1,42 @@
+<div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+<div ng-if="!$ctrl.loading">
+  <h4 class="mb-4">Management Dashboard</h4>
+  <div class="row g-3">
+    <div class="col-md-3">
+      <div class="card text-center p-3 border-primary">
+        <h6 class="text-muted">Total Users</h6>
+        <h3 class="fw-bold text-primary">{{ $ctrl.metrics.totalUsers || 0 }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3 border-success">
+        <h6 class="text-muted">Active Modules</h6>
+        <h3 class="fw-bold text-success">{{ $ctrl.metrics.activeModules || 0 }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3 border-warning">
+        <h6 class="text-muted">Total Orders</h6>
+        <h3 class="fw-bold text-warning">{{ $ctrl.metrics.totalOrders || 0 }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3 border-info">
+        <h6 class="text-muted">Total Schedules</h6>
+        <h3 class="fw-bold text-info">{{ $ctrl.metrics.totalSchedules || 0 }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3 border-secondary">
+        <h6 class="text-muted">ETL Jobs</h6>
+        <h3 class="fw-bold text-secondary">{{ $ctrl.metrics.totalEtlJobs || 0 }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3 border-dark">
+        <h6 class="text-muted">ETL Executions</h6>
+        <h3 class="fw-bold text-dark">{{ $ctrl.metrics.totalExecutions || 0 }}</h3>
+      </div>
+    </div>
+  </div>
+</div>

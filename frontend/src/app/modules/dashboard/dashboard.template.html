@@ -1,0 +1,56 @@
+<div ng-if="$ctrl.loading" class="loading-spinner">
+  <div class="spinner"></div>
+</div>
+<div ng-if="!$ctrl.loading">
+  <h4 class="mb-4">Dashboard</h4>
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card text-center p-3">
+        <h5 class="text-muted mb-1">Total Users</h5>
+        <h2 class="fw-bold text-primary mb-0">{{ $ctrl.stats.totalUsers || 0 }}</h2>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3">
+        <h5 class="text-muted mb-1">Active Modules</h5>
+        <h2 class="fw-bold text-success mb-0">{{ $ctrl.stats.activeModules || 0 }}</h2>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3">
+        <h5 class="text-muted mb-1">Total Orders</h5>
+        <h2 class="fw-bold text-warning mb-0">{{ $ctrl.stats.totalOrders || 0 }}</h2>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3">
+        <h5 class="text-muted mb-1">Total Schedules</h5>
+        <h2 class="fw-bold text-info mb-0">{{ $ctrl.stats.totalSchedules || 0 }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Recent Activity</div>
+    <div class="card-body">
+      <table class="table" ng-if="$ctrl.recentActivity.length">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Action</th>
+            <th>Resource</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="log in $ctrl.recentActivity">
+            <td>{{ log.userName || log.user || '-' }}</td>
+            <td>{{ log.action || log.event || '-' }}</td>
+            <td>{{ log.resource || log.detail || '-' }}</td>
+            <td>{{ log.timestamp | date:'medium' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p ng-if="!$ctrl.recentActivity.length" class="text-muted mb-0">No recent activity.</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+<div>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Access Rules</h4>
+    <a class="btn btn-primary" ui-sref="admin.access-rules.create">Create Access Rule</a>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+      <table class="table" ng-if="!$ctrl.loading">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Module</th>
+            <th>Resource</th>
+            <th>Action</th>
+            <th>Effect</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="rule in $ctrl.rules">
+            <td>{{ rule.role || rule.roleCode || '*' }}</td>
+            <td>{{ rule.module || rule.moduleCode || '*' }}</td>
+            <td>{{ rule.resource || '*' }}</td>
+            <td>{{ rule.action || '*' }}</td>
+            <td><span class="badge" ng-class="rule.effect === 'ALLOW' ? 'bg-success' : 'bg-danger'">{{ rule.effect || 'ALLOW' }}</span></td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary me-1" ui-sref="admin.access-rules.edit({id: rule.id})">Edit</a>
+              <button class="btn btn-sm btn-outline-danger" ng-click="$ctrl.deleteRule(rule.id)">Delete</button>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.rules.length">
+            <td colspan="6" class="text-center text-muted">No access rules found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

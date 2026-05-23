@@ -1,0 +1,40 @@
+<div>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">ETL Jobs</h4>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+      <table class="table" ng-if="!$ctrl.loading">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Source</th>
+            <th>Target</th>
+            <th>Schedule</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="job in $ctrl.jobs">
+            <td><a ui-sref="etl.jobs.detail({id: job.id})">{{ job.name }}</a></td>
+            <td>{{ job.type || job.jobType || '-' }}</td>
+            <td>{{ job.source || '-' }}</td>
+            <td>{{ job.target || '-' }}</td>
+            <td>{{ job.schedule || job.cronExpression || '-' }}</td>
+            <td><span class="badge {{ $ctrl.getStatusClass(job.active) }}">{{ job.active !== false ? 'Active' : 'Inactive' }}</span></td>
+            <td>
+              <a class="btn btn-sm btn-outline-info me-1" ui-sref="etl.jobs.detail({id: job.id})">Detail</a>
+              <button class="btn btn-sm btn-outline-success" ng-click="$ctrl.executeJob(job.id)">Execute</button>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.jobs.length">
+            <td colspan="7" class="text-center text-muted">No ETL jobs found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

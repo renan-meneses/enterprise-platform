@@ -1,0 +1,61 @@
+<div>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Users</h4>
+    <a class="btn btn-primary" ui-sref="admin.users.create">Create User</a>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <div class="input-group mb-3">
+        <input type="text" class="form-control" ng-model="$ctrl.search" ng-keyup="$event.key === 'Enter' && $ctrl.searchUsers()" placeholder="Search users...">
+        <button class="btn btn-outline-secondary" ng-click="$ctrl.searchUsers()">Search</button>
+      </div>
+      <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+      <table class="table" ng-if="!$ctrl.loading">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="user in $ctrl.users">
+            <td>{{ user.name || user.firstName + ' ' + user.lastName }}</td>
+            <td>{{ user.email }}</td>
+            <td><span class="badge bg-primary">{{ user.role || 'USER' }}</span></td>
+            <td>
+              <span class="badge" ng-class="user.active !== false ? 'bg-success' : 'bg-secondary'">
+                {{ user.active !== false ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary me-1" ui-sref="admin.users.edit({id: user.id})">Edit</a>
+              <button class="btn btn-sm" ng-class="user.active !== false ? 'btn-outline-warning' : 'btn-outline-success'"
+                      ng-click="$ctrl.toggleUserStatus(user)">
+                {{ user.active !== false ? 'Disable' : 'Enable' }}
+              </button>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.users.length">
+            <td colspan="5" class="text-center text-muted">No users found.</td>
+          </tr>
+        </tbody>
+      </table>
+      <nav ng-if="$ctrl.totalPages > 1">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" ng-class="{ disabled: $ctrl.page === 0 }">
+            <a class="page-link" href="#" ng-click="$ctrl.goToPage($ctrl.page - 1)">Previous</a>
+          </li>
+          <li class="page-item" ng-repeat="p in [] | range:$ctrl.totalPages" ng-class="{ active: $ctrl.page === p }">
+            <a class="page-link" href="#" ng-click="$ctrl.goToPage(p)">{{ p + 1 }}</a>
+          </li>
+          <li class="page-item" ng-class="{ disabled: $ctrl.page >= $ctrl.totalPages - 1 }">
+            <a class="page-link" href="#" ng-click="$ctrl.goToPage($ctrl.page + 1)">Next</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>

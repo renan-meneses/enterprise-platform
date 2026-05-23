@@ -1,0 +1,37 @@
+<div class="login-page">
+  <div class="login-card card shadow">
+    <div class="card-body p-4">
+      <div class="text-center mb-4">
+        <h3 class="fw-bold">Create Account</h3>
+        <p class="text-muted">Register a new account</p>
+      </div>
+      <div ng-if="$ctrl.error" class="alert alert-danger">{{ $ctrl.error }}</div>
+      <div ng-if="$ctrl.success" class="alert alert-success">{{ $ctrl.success }}</div>
+      <form ng-submit="$ctrl.register()">
+        <div class="mb-3">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-control" ng-model="$ctrl.name" placeholder="Enter your name" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" ng-model="$ctrl.email" placeholder="Enter your email" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" ng-model="$ctrl.password" placeholder="Create a password" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" class="form-control" ng-model="$ctrl.confirmPassword" placeholder="Confirm your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 mb-3" ng-disabled="$ctrl.loading">
+          <span ng-if="$ctrl.loading" class="spinner-border spinner-border-sm me-1"></span>
+          Register
+        </button>
+      </form>
+      <div class="text-center">
+        <a ui-sref="login" class="text-decoration-none">Already have an account? Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>

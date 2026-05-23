@@ -1,0 +1,14 @@
+package com.example.platform.modules.accesscontrol.domain.repositories;
+
+import com.example.platform.modules.accesscontrol.domain.entities.Role;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface RoleRepository extends JpaRepository<Role, Long> {
+
+    Optional<Role> findByCode(String code);
+
+    List<Role> findByEnabledTrue();
+}

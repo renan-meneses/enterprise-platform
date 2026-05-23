@@ -1,0 +1,46 @@
+<div>
+  <h4 class="mb-3">Audit Logs</h4>
+  <div class="card">
+    <div class="card-body">
+      <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+      <table class="table table-sm" ng-if="!$ctrl.loading">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Action</th>
+            <th>Resource</th>
+            <th>Detail</th>
+            <th>IP</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="log in $ctrl.logs">
+            <td>{{ log.userName || log.user || '-' }}</td>
+            <td>{{ log.action || log.event || '-' }}</td>
+            <td>{{ log.resource || '-' }}</td>
+            <td class="text-truncate" style="max-width: 200px;">{{ log.detail || log.description || '-' }}</td>
+            <td>{{ log.ipAddress || log.ip || '-' }}</td>
+            <td>{{ (log.timestamp || log.createdAt) | date:'medium' }}</td>
+          </tr>
+          <tr ng-if="!$ctrl.logs.length">
+            <td colspan="6" class="text-center text-muted">No audit logs found.</td>
+          </tr>
+        </tbody>
+      </table>
+      <nav ng-if="$ctrl.totalPages > 1">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" ng-class="{ disabled: $ctrl.page === 0 }">
+            <a class="page-link" href="#" ng-click="$ctrl.goToPage($ctrl.page - 1)">Previous</a>
+          </li>
+          <li class="page-item" ng-repeat="p in $ctrl.getPages() track by p" ng-class="{ active: $ctrl.page === p }">
+            <a class="page-link" href="#" ng-click="$ctrl.goToPage(p)">{{ p + 1 }}</a>
+          </li>
+          <li class="page-item" ng-class="{ disabled: $ctrl.page >= $ctrl.totalPages - 1 }">
+            <a class="page-link" href="#" ng-click="$ctrl.goToPage($ctrl.page + 1)">Next</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>

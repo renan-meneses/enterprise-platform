@@ -1,0 +1,22 @@
+<header class="header">
+  <button class="sidebar-toggle me-3" ng-click="$ctrl.toggleSidebar()">&#9776;</button>
+  <div class="d-flex align-items-center flex-grow-1">
+    <span class="fw-semibold fs-5">{{ ENV.APP_NAME || 'Enterprise Platform' }}</span>
+  </div>
+  <div class="dropdown">
+    <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+      <span class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 14px;">
+        {{ ($ctrl.currentUser.name || $ctrl.currentUser.email || 'U').charAt(0).toUpperCase() }}
+      </span>
+      <span class="d-none d-md-inline">{{ $ctrl.currentUser.name || $ctrl.currentUser.email }}</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow">
+      <li><span class="dropdown-item-text text-muted small">{{ $ctrl.currentUser.email }}</span></li>
+      <li><span class="dropdown-item-text">
+        <span class="badge bg-primary">{{ $ctrl.currentUser.role || 'USER' }}</span>
+      </span></li>
+      <li><hr class="dropdown-divider"></li>
+      <li><a class="dropdown-item" href="#" ng-click="$ctrl.onLogout()">Logout</a></li>
+    </ul>
+  </div>
+</header>

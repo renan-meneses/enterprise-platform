@@ -1,0 +1,53 @@
+<div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+<div ng-if="!$ctrl.loading">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">{{ $ctrl.job.name }}</h4>
+    <div>
+      <button class="btn btn-success me-2" ng-click="$ctrl.executeJob()">Execute Now</button>
+      <a class="btn btn-secondary" ui-sref="etl.jobs">Back to Jobs</a>
+    </div>
+  </div>
+  <div class="card mb-3">
+    <div class="card-header">Job Details</div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4"><strong>Type:</strong> {{ $ctrl.job.type || $ctrl.job.jobType || '-' }}</div>
+        <div class="col-md-4"><strong>Source:</strong> {{ $ctrl.job.source || '-' }}</div>
+        <div class="col-md-4"><strong>Target:</strong> {{ $ctrl.job.target || '-' }}</div>
+        <div class="col-md-4"><strong>Schedule:</strong> {{ $ctrl.job.schedule || $ctrl.job.cronExpression || '-' }}</div>
+        <div class="col-md-4"><strong>Status:</strong> <span class="badge" ng-class="$ctrl.job.active !== false ? 'bg-success' : 'bg-secondary'">{{ $ctrl.job.active !== false ? 'Active' : 'Inactive' }}</span></div>
+      </div>
+      <p class="mt-2 mb-0"><strong>Description:</strong> {{ $ctrl.job.description || 'No description' }}</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Execution History</div>
+    <div class="card-body">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Status</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Records</th>
+            <th>Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="exec in $ctrl.executions">
+            <td>{{ exec.id }}</td>
+            <td><span class="badge {{ $ctrl.getStatusClass(exec.status) }}">{{ exec.status || 'PENDING' }}</span></td>
+            <td>{{ (exec.startTime || exec.startedAt) | date:'medium' }}</td>
+            <td>{{ (exec.endTime || exec.completedAt) | date:'medium' }}</td>
+            <td>{{ exec.recordsProcessed || exec.processedCount || 0 }}</td>
+            <td class="text-truncate" style="max-width: 150px;">{{ exec.errorMessage || '-' }}</td>
+          </tr>
+          <tr ng-if="!$ctrl.executions.length">
+            <td colspan="6" class="text-center text-muted">No executions yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

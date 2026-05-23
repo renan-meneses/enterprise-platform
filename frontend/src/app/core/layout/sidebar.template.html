@@ -1,0 +1,72 @@
+<div class="sidebar" ng-class="{ open: $ctrl.sidebarOpen }">
+  <div class="sidebar-header">
+    &#9679; Enterprise Platform
+  </div>
+  <nav>
+    <div class="nav-section">Navigation</div>
+    <a class="nav-link" ng-class="{ active: $ctrl.isActive('dashboard') }" ui-sref="dashboard" ng-click="$ctrl.sidebarOpen = false">
+      <span class="icon">&#9632;</span> Dashboard
+    </a>
+    <div ng-if="$ctrl.canShow('USERS')">
+      <div class="nav-section">Administration</div>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('admin.users') }" ui-sref="admin.users" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#128101;</span> Users
+      </a>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('admin.modules') }" ui-sref="admin.modules" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#9881;</span> Modules
+      </a>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('admin.permissions') }" ui-sref="admin.permissions" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#128274;</span> Permissions
+      </a>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('admin.access-rules') }" ui-sref="admin.access-rules" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#128220;</span> Access Rules
+      </a>
+    </div>
+    <div ng-if="$ctrl.canShow('SCHEDULING')">
+      <div class="nav-section">Scheduling</div>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('scheduling.calendar') }" ui-sref="scheduling.calendar" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#128197;</span> Calendar
+      </a>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('scheduling.appointments') }" ui-sref="scheduling.appointments" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#128203;</span> Appointments
+      </a>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('scheduling.queue') }" ui-sref="scheduling.queue" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#128203;</span> Queue
+      </a>
+    </div>
+    <div ng-if="$ctrl.canShow('ECOMMERCE')">
+      <div class="nav-section">E-Commerce</div>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('ecommerce.products') }" ui-sref="ecommerce.products" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#128722;</span> Products
+      </a>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('ecommerce.cart') }" ui-sref="ecommerce.cart" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#128722;</span> Cart
+      </a>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('ecommerce.orders') }" ui-sref="ecommerce.orders" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#128230;</span> Orders
+      </a>
+    </div>
+    <div ng-if="$ctrl.canShow('MANAGEMENT')">
+      <div class="nav-section">Management</div>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('management.dashboard') }" ui-sref="management.dashboard" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#128202;</span> Dashboard
+      </a>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('management.audit-logs') }" ui-sref="management.audit-logs" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#128214;</span> Audit Logs
+      </a>
+    </div>
+    <div ng-if="$ctrl.canShow('ETL')">
+      <div class="nav-section">ETL</div>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('etl.jobs') }" ui-sref="etl.jobs" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#9889;</span> Jobs
+      </a>
+      <a class="nav-link" ng-class="{ active: $ctrl.isActive('etl.executions') }" ui-sref="etl.executions" ng-click="$ctrl.sidebarOpen = false">
+        <span class="icon">&#9889;</span> Executions
+      </a>
+    </div>
+    <div class="nav-section">Account</div>
+    <a class="nav-link" href="#" ng-click="$ctrl.onLogout()">
+      <span class="icon">&#128682;</span> Logout
+    </a>
+  </nav>
+</div>

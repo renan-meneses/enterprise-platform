@@ -1,0 +1,37 @@
+<div>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Modules</h4>
+    <a class="btn btn-primary" ui-sref="admin.modules.create">Create Module</a>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+      <table class="table" ng-if="!$ctrl.loading">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Active</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="mod in $ctrl.modules">
+            <td>{{ mod.code }}</td>
+            <td>{{ mod.name }}</td>
+            <td>{{ mod.description || '-' }}</td>
+            <td><span class="badge" ng-class="mod.active !== false ? 'bg-success' : 'bg-secondary'">{{ mod.active !== false ? 'Active' : 'Inactive' }}</span></td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary me-1" ui-sref="admin.modules.edit({id: mod.id})">Edit</a>
+              <button class="btn btn-sm btn-outline-danger" ng-click="$ctrl.deleteModule(mod.id)">Delete</button>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.modules.length">
+            <td colspan="5" class="text-center text-muted">No modules found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/">
+  <title>Enterprise Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-router/1.0.30/angular-ui-router.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+  <script src="environments/environment.js"></script>
+  <script src="app/app.module.js"></script>
+  <script src="app/app.config.js"></script>
+  <script src="app/app.routes.js"></script>
+  <script src="app/core/auth/token.service.js"></script>
+  <script src="app/core/auth/auth.service.js"></script>
+  <script src="app/core/auth/auth.interceptor.js"></script>
+  <script src="app/core/auth/permission.service.js"></script>
+  <script src="app/core/api/api-client.service.js"></script>
+  <script src="app/core/websocket/websocket.service.js"></script>
+  <script src="app/core/guards/auth.guard.js"></script>
+  <script src="app/core/guards/permission.guard.js"></script>
+  <script src="app/core/layout/sidebar.component.js"></script>
+  <script src="app/core/layout/header.component.js"></script>
+  <script src="app/core/layout/main-layout.component.js"></script>
+  <script src="app/modules/auth/login.component.js"></script>
+  <script src="app/modules/auth/register.component.js"></script>
+  <script src="app/modules/auth/oauth2-callback.component.js"></script>
+  <script src="app/modules/dashboard/dashboard.component.js"></script>
+  <script src="app/modules/users/user-list.component.js"></script>
+  <script src="app/modules/users/user-form.component.js"></script>
+  <script src="app/modules/users/user-edit.component.js"></script>
+  <script src="app/modules/admin/module/module-list.component.js"></script>
+  <script src="app/modules/admin/module/module-form.component.js"></script>
+  <script src="app/modules/admin/module/module-edit.component.js"></script>
+  <script src="app/modules/admin/permission/permission-list.component.js"></script>
+  <script src="app/modules/admin/permission/permission-form.component.js"></script>
+  <script src="app/modules/admin/permission/permission-edit.component.js"></script>
+  <script src="app/modules/admin/accessrule/access-rule-list.component.js"></script>
+  <script src="app/modules/admin/accessrule/access-rule-form.component.js"></script>
+  <script src="app/modules/admin/accessrule/access-rule-edit.component.js"></script>
+  <script src="app/modules/scheduling/scheduling-calendar.component.js"></script>
+  <script src="app/modules/scheduling/appointment-list.component.js"></script>
+  <script src="app/modules/scheduling/appointment-form.component.js"></script>
+  <script src="app/modules/scheduling/waiting-queue.component.js"></script>
+  <script src="app/modules/ecommerce/product-list.component.js"></script>
+  <script src="app/modules/ecommerce/product-form.component.js"></script>
+  <script src="app/modules/ecommerce/cart.component.js"></script>
+  <script src="app/modules/ecommerce/order-list.component.js"></script>
+  <script src="app/modules/ecommerce/order-detail.component.js"></script>
+  <script src="app/modules/management/management-dashboard.component.js"></script>
+  <script src="app/modules/management/audit-log-list.component.js"></script>
+  <script src="app/modules/etl/etl-job-list.component.js"></script>
+  <script src="app/modules/etl/etl-job-detail.component.js"></script>
+  <script src="app/modules/etl/etl-execution-list.component.js"></script>
+  <script src="app/modules/unauthorized.component.js"></script>
+  <script src="app/modules/not-found.component.js"></script>
+  <script src="app/core/api/auth-api.service.js"></script>
+  <script src="app/core/api/user-api.service.js"></script>
+  <script src="app/core/api/module-api.service.js"></script>
+  <script src="app/core/api/permission-api.service.js"></script>
+  <script src="app/core/api/access-rule-api.service.js"></script>
+  <script src="app/core/api/scheduling-api.service.js"></script>
+  <script src="app/core/api/ecommerce-api.service.js"></script>
+  <script src="app/core/api/management-api.service.js"></script>
+  <script src="app/core/api/etl-api.service.js"></script>
+</head>
+<body ng-app="app">
+  <div class="loading-screen" id="loading-screen">
+    <div class="spinner mb-3"></div>
+    <div class="text-muted">Loading Enterprise Platform...</div>
+  </div>
+  <ui-view></ui-view>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var loadingScreen = document.getElementById('loading-screen');
+      if (loadingScreen) {
+        setTimeout(function() {
+          loadingScreen.style.display = 'none';
+        }, 500);
+      }
+    });
+  </script>
+</body>
+</html>

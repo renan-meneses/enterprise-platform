@@ -1,0 +1,35 @@
+<div>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Permissions</h4>
+    <a class="btn btn-primary" ui-sref="admin.permissions.create">Create Permission</a>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+      <table class="table" ng-if="!$ctrl.loading">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="perm in $ctrl.permissions">
+            <td>{{ perm.code }}</td>
+            <td>{{ perm.name }}</td>
+            <td>{{ perm.description || '-' }}</td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary me-1" ui-sref="admin.permissions.edit({id: perm.id})">Edit</a>
+              <button class="btn btn-sm btn-outline-danger" ng-click="$ctrl.deletePermission(perm.id)">Delete</button>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.permissions.length">
+            <td colspan="4" class="text-center text-muted">No permissions found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

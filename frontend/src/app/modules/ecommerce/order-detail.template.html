@@ -1,0 +1,61 @@
+<div>
+  <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+  <div ng-if="!$ctrl.loading">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Order #{{ $ctrl.order.orderNumber || $ctrl.order.id }}</h4>
+      <div>
+        <button class="btn btn-danger me-2" ng-click="$ctrl.cancelOrder()" ng-if="$ctrl.order.status !== 'CANCELLED' && $ctrl.order.status !== 'DELIVERED'">Cancel Order</button>
+        <a class="btn btn-secondary" ui-sref="ecommerce.orders">Back to Orders</a>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">Order Information</div>
+          <div class="card-body">
+            <p><strong>Status:</strong> <span class="badge {{ $ctrl.getStatusClass($ctrl.order.status) }}">{{ $ctrl.order.status || 'PENDING' }}</span></p>
+            <p><strong>Date:</strong> {{ ($ctrl.order.createdAt || $ctrl.order.orderDate) | date:'medium' }}</p>
+            <p><strong>Customer:</strong> {{ $ctrl.order.customerName || $ctrl.order.userName || '-' }}</p>
+            <p><strong>Email:</strong> {{ $ctrl.order.customerEmail || $ctrl.order.email || '-' }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">Payment Information</div>
+          <div class="card-body">
+            <p><strong>Total:</strong> {{ $ctrl.order.totalAmount || $ctrl.order.totalPrice || 0 | currency }}</p>
+            <p><strong>Payment Status:</strong> <span class="badge" ng-class="$ctrl.order.paymentStatus === 'PAID' ? 'bg-success' : 'bg-warning'">{{ $ctrl.order.paymentStatus || 'PENDING' }}</span></p>
+            <p><strong>Payment Method:</strong> {{ $ctrl.order.paymentMethod || '-' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header">Items</div>
+      <div class="card-body">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="item in $ctrl.order.items">
+              <td>{{ item.productName || item.name }}</td>
+              <td>{{ (item.price || item.unitPrice || 0) | currency }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ ((item.price || item.unitPrice || 0) * item.quantity) | currency }}</td>
+            </tr>
+            <tr ng-if="!$ctrl.order.items || !$ctrl.order.items.length">
+              <td colspan="4" class="text-center text-muted">No items.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<div>
+  <h4 class="mb-3">{{ $ctrl.isEdit ? 'Edit Product' : 'Create Product' }}</h4>
+  <div class="card">
+    <div class="card-body">
+      <div ng-if="$ctrl.error" class="alert alert-danger">{{ $ctrl.error }}</div>
+      <form ng-submit="$ctrl.save()">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" ng-model="$ctrl.product.name" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Price</label>
+            <input type="number" step="0.01" class="form-control" ng-model="$ctrl.product.price" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Stock</label>
+            <input type="number" class="form-control" ng-model="$ctrl.product.stockQuantity">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" ng-model="$ctrl.product.description" rows="3"></textarea>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            <select class="form-select" ng-model="$ctrl.product.category">
+              <option value="">Select Category</option>
+              <option ng-repeat="cat in $ctrl.categories" value="{{ cat.code || cat.id }}">{{ cat.name }}</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Image URL</label>
+            <input type="url" class="form-control" ng-model="$ctrl.product.imageUrl" placeholder="https://...">
+          </div>
+        </div>
+        <div class="mb-3 form-check">
+          <input type="checkbox" class="form-check-input" ng-model="$ctrl.product.active">
+          <label class="form-check-label">Active</label>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary" ng-disabled="$ctrl.loading">
+            <span ng-if="$ctrl.loading" class="spinner-border spinner-border-sm me-1"></span>
+            {{ $ctrl.isEdit ? 'Update' : 'Create' }}
+          </button>
+          <button type="button" class="btn btn-secondary" ng-click="$ctrl.cancel()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

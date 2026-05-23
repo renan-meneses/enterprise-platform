@@ -1,0 +1,39 @@
+<div>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Appointments</h4>
+    <a class="btn btn-primary" ui-sref="scheduling.appointments.create">New Appointment</a>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <div ng-if="$ctrl.loading" class="loading-spinner"><div class="spinner"></div></div>
+      <table class="table" ng-if="!$ctrl.loading">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Professional</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="appt in $ctrl.appointments">
+            <td>{{ appt.clientName || appt.patientName || '-' }}</td>
+            <td>{{ appt.professionalName || appt.professional || '-' }}</td>
+            <td>{{ (appt.dateTime || appt.date || appt.startTime) | date:'MMM d, yyyy' }}</td>
+            <td>{{ (appt.dateTime || appt.date || appt.startTime) | date:'h:mm a' }}</td>
+            <td><span class="badge {{ $ctrl.getStatusClass(appt.status) }}">{{ appt.status || 'SCHEDULED' }}</span></td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary me-1" ui-sref="scheduling.appointments.edit({id: appt.id})">Edit</a>
+              <button class="btn btn-sm btn-outline-danger" ng-click="$ctrl.cancelAppointment(appt.id)" ng-if="appt.status !== 'CANCELLED' && appt.status !== 'COMPLETED'">Cancel</button>
+            </td>
+          </tr>
+          <tr ng-if="!$ctrl.appointments.length">
+            <td colspan="6" class="text-center text-muted">No appointments found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

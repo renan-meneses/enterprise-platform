@@ -1,0 +1,9 @@
+<div class="main-layout">
+  <sidebar-component current-user="$ctrl.currentUser" on-logout="$ctrl.logout()"></sidebar-component>
+  <header-component current-user="$ctrl.currentUser" on-logout="$ctrl.logout()"></header-component>
+  <div class="main-content">
+    <div class="page-content">
+      <ui-view></ui-view>
+    </div>
+  </div>
+</div>
