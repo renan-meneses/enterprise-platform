@@ -150,11 +150,14 @@ public class ManagementService {
             long running = 0;
 
             for (String jobName : jobNames) {
-                for (JobExecution execution : jobExplorer.getJobExecutions(jobName)) {
-                    switch (execution.getStatus()) {
-                        case COMPLETED -> completed++;
-                        case FAILED -> failed++;
-                        case STARTED, STARTING -> running++;
+                var jobInstances = jobExplorer.getJobInstances(jobName, 0, 100);
+                for (var jobInstance : jobInstances) {
+                    for (JobExecution execution : jobExplorer.getJobExecutions(jobInstance)) {
+                        switch (execution.getStatus()) {
+                            case COMPLETED -> completed++;
+                            case FAILED -> failed++;
+                            case STARTED, STARTING -> running++;
+                        }
                     }
                 }
             }

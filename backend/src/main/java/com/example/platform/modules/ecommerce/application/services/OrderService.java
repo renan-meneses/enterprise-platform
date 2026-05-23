@@ -183,12 +183,12 @@ public class OrderService {
             .orderId(order.getId())
             .amount(order.getTotalAmount())
             .paymentMethod("CREDIT_CARD")
-            .approvalRate(paymentProperties.getApprovalRate())
+            .approvalRate(paymentProperties.approvalRate())
             .build();
 
         payment.setTransactionId(UUID.randomUUID().toString());
 
-        boolean approved = Math.random() < paymentProperties.getApprovalRate();
+        boolean approved = Math.random() < paymentProperties.approvalRate();
 
         if (approved) {
             payment.setStatus(PaymentStatus.APPROVED);
