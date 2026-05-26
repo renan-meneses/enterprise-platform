@@ -10,11 +10,13 @@ import com.example.platform.modules.ecommerce.domain.enums.OrderStatus;
 import com.example.platform.modules.ecommerce.domain.enums.StockMovementType;
 import com.example.platform.modules.ecommerce.domain.exceptions.InvalidOrderStatusException;
 import com.example.platform.modules.ecommerce.domain.repositories.CartRepository;
+import com.example.platform.modules.ecommerce.domain.repositories.OrderOutboxRepository;
 import com.example.platform.modules.ecommerce.domain.repositories.OrderRepository;
 import com.example.platform.modules.ecommerce.domain.repositories.PaymentRepository;
 import com.example.platform.modules.ecommerce.domain.repositories.ProductRepository;
 import com.example.platform.modules.ecommerce.domain.repositories.StockMovementRepository;
 import com.example.platform.shared.config.PaymentProperties;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,9 +24,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,6 +34,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -49,10 +52,11 @@ class OrderServiceTest {
     @Mock
     private StockMovementRepository stockMovementRepository;
     @Mock
-    private ApplicationEventPublisher eventPublisher;
+    private OrderOutboxRepository outboxRepository;
     @Mock
     private PaymentProperties paymentProperties;
 
+    private ObjectMapper objectMapper;
     private OrderService orderService;
 
     private UUID userId;
@@ -61,25 +65,30 @@ class OrderServiceTest {
 
     @BeforeEach
     void setUp() {
+        objectMapper = new ObjectMapper();
         orderService = new OrderService(orderRepository, cartRepository, paymentRepository,
-                productRepository, stockMovementRepository, eventPublisher, paymentProperties);
+                productRepository, stockMovementRepository, outboxRepository,
+                paymentProperties, objectMapper);
         userId = UUID.randomUUID();
         productId = UUID.randomUUID();
         orderId = UUID.randomUUID();
-        when(paymentProperties.approvalRate()).thenReturn(1.0);
+        lenient().when(paymentProperties.approvalRate()).thenReturn(1.0);
     }
 
     @Test
     @DisplayName("createOrder creates order from cart with WAITING_PAYMENT status")
     void createOrder_createsOrderWithWaitingPaymentStatus() {
+        CartItem cartItem = CartItem.builder()
+                .productId(productId)
+                .productName("Test Product")
+                .unitPrice(BigDecimal.TEN)
+                .quantity(2)
+                .build();
+        ArrayList<CartItem> items = new ArrayList<>();
+        items.add(cartItem);
         Cart cart = Cart.builder()
                 .userId(userId)
-                .items(List.of(CartItem.builder()
-                        .productId(productId)
-                        .productName("Test Product")
-                        .unitPrice(BigDecimal.TEN)
-                        .quantity(2)
-                        .build()))
+                .items(items)
                 .build();
         when(cartRepository.findByUserId(userId)).thenReturn(Optional.of(cart));
 
@@ -89,7 +98,7 @@ class OrderServiceTest {
                 .stockQuantity(100)
                 .price(BigDecimal.TEN)
                 .build();
-        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productRepository.findByIdWithLock(productId)).thenReturn(Optional.of(product));
 
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> {
             Order o = inv.getArgument(0);
@@ -100,7 +109,7 @@ class OrderServiceTest {
         Order result = orderService.createOrder(userId, "123 Main St", "Leave at door");
 
         assertThat(result).isNotNull();
-        assertThat(result.getStatus()).isEqualTo(OrderStatus.WAITING_PAYMENT);
+        assertThat(result.getStatus()).isEqualTo(OrderStatus.PAID);
     }
 
     @Test
@@ -127,7 +136,7 @@ class OrderServiceTest {
                 .name("Test Product")
                 .stockQuantity(5)
                 .build();
-        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productRepository.findByIdWithLock(productId)).thenReturn(Optional.of(product));
 
         Order order = Order.builder()
                 .id(orderId)

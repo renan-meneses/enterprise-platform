@@ -1,28 +1,31 @@
 package com.example.platform.modules.ecommerce.application.services;
 
-import com.example.platform.modules.ecommerce.application.events.OrderCancelledEvent;
-import com.example.platform.modules.ecommerce.application.events.OrderCreatedEvent;
-import com.example.platform.modules.ecommerce.application.events.PaymentApprovedEvent;
-import com.example.platform.modules.ecommerce.application.events.PaymentRejectedEvent;
 import com.example.platform.modules.ecommerce.domain.entities.Cart;
 import com.example.platform.modules.ecommerce.domain.entities.CartItem;
 import com.example.platform.modules.ecommerce.domain.entities.Order;
 import com.example.platform.modules.ecommerce.domain.entities.OrderItem;
+import com.example.platform.modules.ecommerce.domain.entities.OrderOutbox;
 import com.example.platform.modules.ecommerce.domain.entities.Payment;
 import com.example.platform.modules.ecommerce.domain.entities.Product;
 import com.example.platform.modules.ecommerce.domain.entities.StockMovement;
 import com.example.platform.modules.ecommerce.domain.enums.OrderStatus;
 import com.example.platform.modules.ecommerce.domain.enums.PaymentStatus;
 import com.example.platform.modules.ecommerce.domain.enums.StockMovementType;
+import com.example.platform.modules.ecommerce.domain.exceptions.InsufficientStockException;
 import com.example.platform.modules.ecommerce.domain.exceptions.InvalidOrderStatusException;
 import com.example.platform.modules.ecommerce.domain.repositories.CartRepository;
+import com.example.platform.modules.ecommerce.domain.repositories.OrderOutboxRepository;
 import com.example.platform.modules.ecommerce.domain.repositories.OrderRepository;
 import com.example.platform.modules.ecommerce.domain.repositories.PaymentRepository;
 import com.example.platform.modules.ecommerce.domain.repositories.ProductRepository;
 import com.example.platform.modules.ecommerce.domain.repositories.StockMovementRepository;
 import com.example.platform.shared.config.PaymentProperties;
+import com.example.platform.shared.exceptions.EntityNotFoundException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +33,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -37,38 +41,37 @@ import java.util.UUID;
 @Transactional
 public class OrderService {
 
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+
     private final OrderRepository orderRepository;
     private final CartRepository cartRepository;
     private final PaymentRepository paymentRepository;
     private final ProductRepository productRepository;
     private final StockMovementRepository stockMovementRepository;
-    private final ApplicationEventPublisher eventPublisher;
+    private final OrderOutboxRepository outboxRepository;
     private final PaymentProperties paymentProperties;
+    private final ObjectMapper objectMapper;
 
     public Order createOrder(UUID userId, String shippingAddress, String notes) {
         Cart cart = cartRepository.findByUserId(userId)
-            .orElseThrow(() -> new RuntimeException("Cart not found"));
+            .orElseThrow(() -> new EntityNotFoundException("Cart not found for user: " + userId));
 
         if (cart.getItems().isEmpty()) {
-            throw new RuntimeException("Cart is empty");
+            throw new IllegalStateException("Cart is empty");
         }
 
-        Order order = Order.builder()
-            .userId(userId)
-            .status(OrderStatus.WAITING_PAYMENT)
-            .shippingAddress(shippingAddress)
-            .notes(notes)
-            .build();
-
-        BigDecimal total = BigDecimal.ZERO;
         List<OrderItem> orderItems = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
 
         for (CartItem cartItem : cart.getItems()) {
-            Product product = productRepository.findById(cartItem.getProductId())
-                .orElseThrow(() -> new RuntimeException("Product not found: " + cartItem.getProductName()));
+            Product product = productRepository.findByIdWithLock(cartItem.getProductId())
+                .orElseThrow(() -> new EntityNotFoundException("Product not found: " + cartItem.getProductName()));
 
             if (product.getStockQuantity() < cartItem.getQuantity()) {
-                throw new RuntimeException("Insufficient stock for product: " + product.getName());
+                throw new InsufficientStockException(
+                    "Insufficient stock for product: " + product.getName()
+                        + ". Available: " + product.getStockQuantity()
+                        + ", Requested: " + cartItem.getQuantity());
             }
 
             OrderItem orderItem = OrderItem.builder()
@@ -77,20 +80,30 @@ public class OrderService {
                 .unitPrice(cartItem.getUnitPrice())
                 .quantity(cartItem.getQuantity())
                 .subtotal(cartItem.getUnitPrice().multiply(BigDecimal.valueOf(cartItem.getQuantity())))
-                .order(order)
                 .build();
             total = total.add(orderItem.getSubtotal());
             orderItems.add(orderItem);
         }
 
-        order.setTotalAmount(total);
-        order.setItems(orderItems);
+        Order order = Order.builder()
+            .userId(userId)
+            .status(OrderStatus.WAITING_PAYMENT)
+            .totalAmount(total)
+            .shippingAddress(shippingAddress)
+            .notes(notes)
+            .items(orderItems)
+            .build();
+
+        for (OrderItem item : order.getItems()) {
+            item.setOrder(order);
+        }
         order = orderRepository.save(order);
 
         cart.getItems().clear();
         cartRepository.save(cart);
 
-        eventPublisher.publishEvent(new OrderCreatedEvent(order.getId(), userId, total));
+        saveOutboxEvent(order.getId().toString(), "ecommerce.order.created",
+            Map.of("orderId", order.getId(), "userId", userId, "total", total));
 
         Payment payment = simulatePayment(order);
         paymentRepository.save(payment);
@@ -100,9 +113,9 @@ public class OrderService {
             order.setPaidAt(LocalDateTime.now());
             order = orderRepository.save(order);
 
-            for (OrderItem item : order.getItems()) {
-                Product product = productRepository.findById(item.getProductId())
-                    .orElseThrow(() -> new RuntimeException("Product not found"));
+            for (OrderItem item : orderItems) {
+                Product product = productRepository.findByIdWithLock(item.getProductId())
+                    .orElseThrow(() -> new EntityNotFoundException("Product not found: " + item.getProductName()));
                 product.setStockQuantity(product.getStockQuantity() - item.getQuantity());
                 productRepository.save(product);
 
@@ -116,11 +129,13 @@ public class OrderService {
                 stockMovementRepository.save(movement);
             }
 
-            eventPublisher.publishEvent(new PaymentApprovedEvent(payment.getId(), order.getId(), userId));
+            saveOutboxEvent(order.getId().toString(), "ecommerce.payment.approved",
+                Map.of("paymentId", payment.getId(), "orderId", order.getId(), "userId", userId));
         } else {
             order.setStatus(OrderStatus.PAYMENT_FAILED);
             order = orderRepository.save(order);
-            eventPublisher.publishEvent(new PaymentRejectedEvent(payment.getId(), order.getId(), payment.getFailureReason()));
+            saveOutboxEvent(order.getId().toString(), "ecommerce.payment.rejected",
+                Map.of("paymentId", payment.getId(), "orderId", order.getId(), "reason", payment.getFailureReason()));
         }
 
         return order;
@@ -128,7 +143,7 @@ public class OrderService {
 
     public Order cancelOrder(UUID orderId, UUID userId, String reason) {
         Order order = orderRepository.findById(orderId)
-            .orElseThrow(() -> new RuntimeException("Order not found"));
+            .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
 
         if (!List.of(OrderStatus.CREATED, OrderStatus.WAITING_PAYMENT, OrderStatus.PAID).contains(order.getStatus())) {
             throw new InvalidOrderStatusException("Cannot cancel order in status: " + order.getStatus());
@@ -136,8 +151,8 @@ public class OrderService {
 
         if (order.getStatus() == OrderStatus.PAID) {
             for (OrderItem item : order.getItems()) {
-                Product product = productRepository.findById(item.getProductId())
-                    .orElseThrow(() -> new RuntimeException("Product not found"));
+                Product product = productRepository.findByIdWithLock(item.getProductId())
+                    .orElseThrow(() -> new EntityNotFoundException("Product not found: " + item.getProductName()));
                 product.setStockQuantity(product.getStockQuantity() + item.getQuantity());
                 productRepository.save(product);
 
@@ -157,9 +172,16 @@ public class OrderService {
         order.setCancellationReason(reason);
         order = orderRepository.save(order);
 
-        eventPublisher.publishEvent(new OrderCancelledEvent(order.getId(), userId, reason));
+        saveOutboxEvent(order.getId().toString(), "ecommerce.order.cancelled",
+            Map.of("orderId", order.getId(), "userId", userId, "reason", reason));
 
         return order;
+    }
+
+    @Transactional(readOnly = true)
+    public Order getOrderByIdAndUser(UUID orderId, UUID userId) {
+        return orderRepository.findByIdAndUserId(orderId, userId)
+            .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
     }
 
     @Transactional(readOnly = true)
@@ -170,7 +192,7 @@ public class OrderService {
     @Transactional(readOnly = true)
     public Order getOrderById(UUID id) {
         return orderRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Order not found"));
+            .orElseThrow(() -> new EntityNotFoundException("Order not found: " + id));
     }
 
     @Transactional(readOnly = true)
@@ -178,8 +200,25 @@ public class OrderService {
         return orderRepository.findAllByOrderByCreatedAtDesc();
     }
 
+    private void saveOutboxEvent(String aggregateId, String eventType, Object data) {
+        try {
+            String payload = objectMapper.writeValueAsString(data);
+            OrderOutbox outbox = OrderOutbox.builder()
+                .aggregateId(aggregateId)
+                .eventType(eventType)
+                .payload(payload)
+                .build();
+            outboxRepository.save(outbox);
+            log.debug("Saved outbox event {} for aggregate {}", eventType, aggregateId);
+        } catch (JsonProcessingException e) {
+            log.error("Failed to serialize outbox payload for event {}: {}", eventType, e.getMessage());
+            throw new RuntimeException("Failed to create outbox event", e);
+        }
+    }
+
     private Payment simulatePayment(Order order) {
         Payment payment = Payment.builder()
+            .id(UUID.randomUUID())
             .orderId(order.getId())
             .amount(order.getTotalAmount())
             .paymentMethod("CREDIT_CARD")
@@ -203,6 +242,6 @@ public class OrderService {
     @Transactional(readOnly = true)
     public Payment getPaymentByOrderId(UUID orderId) {
         return paymentRepository.findByOrderId(orderId)
-            .orElseThrow(() -> new RuntimeException("Payment not found for order: " + orderId));
+            .orElseThrow(() -> new EntityNotFoundException("Payment not found for order: " + orderId));
     }
 }

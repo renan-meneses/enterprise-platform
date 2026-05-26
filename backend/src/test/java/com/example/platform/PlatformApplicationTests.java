@@ -16,7 +16,8 @@ class PlatformApplicationTests {
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.autoconfigure.exclude", () ->
-                "org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration");
+                "org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration"
+                + ",org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration");
         registry.add("spring.data.mongodb.host", () -> "localhost");
         registry.add("spring.data.mongodb.port", () -> "27017");
         registry.add("spring.data.mongodb.database", () -> "test");

@@ -1,6 +1,6 @@
 package com.example.platform.shared.messaging;
 
-import com.example.platform.shared.config.RabbitMQConfig;
+import com.example.platform.shared.messaging.RabbitMQConfig;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 

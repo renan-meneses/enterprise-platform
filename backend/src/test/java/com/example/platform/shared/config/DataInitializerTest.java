@@ -52,7 +52,8 @@ class DataInitializerTest {
         registry.add("spring.rabbitmq.host", () -> "localhost");
         registry.add("spring.rabbitmq.port", () -> "5672");
         registry.add("spring.autoconfigure.exclude", () ->
-                "org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration");
+                "org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration"
+                + ",org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration");
         registry.add("initial.admin.name", () -> "Admin");
         registry.add("initial.admin.email", () -> "admin@platform.com");
         registry.add("initial.admin.password", () -> "admin123");

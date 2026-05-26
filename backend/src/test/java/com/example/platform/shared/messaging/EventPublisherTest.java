@@ -65,7 +65,7 @@ class EventPublisherTest {
         org.springframework.amqp.core.Message message = processor.postProcessMessage(
                 new org.springframework.amqp.core.Message("test".getBytes(), new MessageProperties()));
 
-        assertThat(message.getMessageProperties().getHeader("X-Correlation-Id")).isNotNull();
+        assertThat((String) message.getMessageProperties().getHeader("X-Correlation-Id")).isNotNull();
     }
 
     static class TestEvent extends DomainEvent {
@@ -80,8 +80,7 @@ class EventPublisherTest {
         }
 
         @Override
-        public void publish(DomainEvent event) {
-            String routingKey = resolveRoutingKey(event);
+        public void publish(String routingKey, DomainEvent event) {
             rabbitTemplate.convertAndSend(
                     RabbitMQConfig.EXCHANGE,
                     routingKey,
@@ -90,17 +89,6 @@ class EventPublisherTest {
                         msg.getMessageProperties().setHeader("X-Correlation-Id", UUID.randomUUID().toString());
                         return msg;
                     });
-        }
-
-        private String resolveRoutingKey(DomainEvent event) {
-            String simpleName = event.getClass().getSimpleName();
-            if (simpleName.contains("User")) return "user." + simpleName;
-            if (simpleName.contains("Schedule")) return "schedule." + simpleName;
-            if (simpleName.contains("Order") || simpleName.contains("Payment") || simpleName.contains("Stock") || simpleName.contains("Product"))
-                return "ecommerce." + simpleName;
-            if (simpleName.contains("Etl")) return "etl." + simpleName;
-            if (simpleName.contains("WaitingQueue")) return "schedule." + simpleName;
-            return "event." + simpleName;
         }
     }
 }

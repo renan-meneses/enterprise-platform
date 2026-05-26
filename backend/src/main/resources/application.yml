@@ -5,6 +5,21 @@ spring:
   application:
     name: enterprise-platform
 
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        enable.idempotence: true
+        acks: all
+        retries: 5
+    consumer:
+      group-id: enterprise-platform-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:enterprise_platform}
     username: ${POSTGRES_USER:postgres}
@@ -65,6 +80,10 @@ spring:
             scope:
               - email
               - profile
+      resourceserver:
+        jwt:
+          issuer-uri: ${AUTH0_ISSUER_URI:https://your-tenant.auth0.com/}
+          audiences: ${AUTH0_AUDIENCE:https://api.enterprise-platform.com}
 
 jwt:
   secret: ${JWT_SECRET:change-this-secret-must-be-at-least-256-bits-long}
@@ -79,6 +98,11 @@ initial:
 
 payment:
   approval-rate: ${PAYMENT_APPROVAL_RATE:0.85}
+
+outbox:
+  poller:
+    fixed-delay-ms: ${OUTBOX_POLLER_DELAY_MS:5000}
+    batch-size: ${OUTBOX_POLLER_BATCH_SIZE:50}
 
 management:
   endpoints:
