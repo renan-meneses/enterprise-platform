@@ -5,6 +5,7 @@ import com.example.platform.modules.accesscontrol.domain.repositories.AccessRule
 import com.example.platform.modules.accesscontrol.domain.repositories.PermissionRepository;
 import com.example.platform.modules.accesscontrol.domain.repositories.PlatformModuleRepository;
 import com.example.platform.modules.accesscontrol.domain.repositories.RoleRepository;
+import com.example.platform.modules.ecommerce.infrastructure.messaging.OrderOutboxPublisher;
 import com.example.platform.modules.identity.domain.entities.User;
 import com.example.platform.modules.identity.domain.repositories.UserRepository;
 import com.example.platform.shared.messaging.EventPublisher;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -39,6 +41,12 @@ class DataInitializerTest {
     @MockBean
     private EventPublisher eventPublisher;
 
+    @MockBean
+    private OrderOutboxPublisher orderOutboxPublisher;
+
+    @MockBean
+    private JwtDecoder jwtDecoder;
+
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
@@ -52,8 +60,9 @@ class DataInitializerTest {
         registry.add("spring.rabbitmq.host", () -> "localhost");
         registry.add("spring.rabbitmq.port", () -> "5672");
         registry.add("spring.autoconfigure.exclude", () ->
-                "org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration"
-                + ",org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration");
+                "org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration");
+        registry.add("spring.security.oauth2.client.registration.google.client-id", () -> "test-client-id");
+        registry.add("spring.security.oauth2.client.registration.google.client-secret", () -> "test-client-secret");
         registry.add("initial.admin.name", () -> "Admin");
         registry.add("initial.admin.email", () -> "admin@platform.com");
         registry.add("initial.admin.password", () -> "admin123");

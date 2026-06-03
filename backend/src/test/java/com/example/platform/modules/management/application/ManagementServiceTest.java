@@ -87,7 +87,7 @@ class ManagementServiceTest {
     @DisplayName("getUserMetrics returns expected structure")
     void getUserMetrics_returnsExpectedStructure() {
         LocalDateTime lastMonth = LocalDateTime.now().minusMonths(2);
-        LocalDateTime thisMonth = LocalDateTime.now().minusDays(5);
+        LocalDateTime thisMonth = LocalDateTime.now();
         when(userRepository.findAll()).thenReturn(List.of(
                 User.builder().id(UUID.randomUUID()).enabled(true).createdAt(thisMonth).build(),
                 User.builder().id(UUID.randomUUID()).enabled(false).createdAt(lastMonth).build(),

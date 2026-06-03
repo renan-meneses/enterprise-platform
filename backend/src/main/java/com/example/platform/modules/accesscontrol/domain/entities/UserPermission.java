@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "user_permissions", uniqueConstraints = @UniqueConstraint(columnNames = {"userId", "permissionCode"}))
+@Table(name = "user_permissions", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "permission_code"}))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,10 +19,10 @@ public class UserPermission {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "user_id", nullable = false)
     private UUID userId;
 
-    @Column(nullable = false)
+    @Column(name = "permission_code", nullable = false)
     private String permissionCode;
 
     private LocalDateTime assignedAt;

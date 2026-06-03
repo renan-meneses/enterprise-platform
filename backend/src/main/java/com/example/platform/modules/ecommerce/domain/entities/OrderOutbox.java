@@ -41,7 +41,7 @@ public class OrderOutbox {
     @Column(nullable = false)
     private String eventType;
 
-    @Column(nullable = false, columnDefinition = "JSONB")
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String payload;
 
     @Enumerated(EnumType.STRING)

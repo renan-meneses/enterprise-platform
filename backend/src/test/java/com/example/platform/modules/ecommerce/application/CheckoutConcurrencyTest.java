@@ -19,6 +19,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -60,6 +61,9 @@ class CheckoutConcurrencyTest {
     @MockBean
     private EventPublisher eventPublisher;
 
+    @MockBean
+    private JwtDecoder jwtDecoder;
+
     @Autowired
     private MockMvc mockMvc;
     @Autowired
@@ -86,8 +90,9 @@ class CheckoutConcurrencyTest {
         registry.add("spring.data.mongodb.host", () -> "localhost");
         registry.add("spring.data.mongodb.port", () -> "27017");
         registry.add("spring.data.mongodb.database", () -> "test");
-        registry.add("spring.autoconfigure.exclude", () ->
-                "org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration");
+
+        registry.add("spring.security.oauth2.client.registration.google.client-id", () -> "test-client-id");
+        registry.add("spring.security.oauth2.client.registration.google.client-secret", () -> "test-client-secret");
         registry.add("jwt.secret", () -> "dGhpcyBpcyBhIHNlY3JldCBrZXkgdGhhdCBpcyBhdCBsZWFzdCAyNTYgYml0cyBsb25n");
         registry.add("jwt.access-expiration-seconds", () -> "3600");
         registry.add("jwt.refresh-expiration-seconds", () -> "86400");
@@ -111,6 +116,7 @@ class CheckoutConcurrencyTest {
         Product product = productRepository.save(Product.builder()
                 .name("Concurrency Test Product")
                 .price(new BigDecimal("29.99"))
+                .categoryId(UUID.randomUUID())
                 .sku("CONC-TEST-" + UUID.randomUUID())
                 .stockQuantity(initialStock)
                 .build());

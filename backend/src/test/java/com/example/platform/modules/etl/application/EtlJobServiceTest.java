@@ -26,6 +26,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -79,13 +80,21 @@ class EtlJobServiceTest {
         when(executionRepository.save(any(EtlJobExecution.class))).thenAnswer(inv -> {
             EtlJobExecution exec = inv.getArgument(0);
             exec.setId(UUID.randomUUID());
-            return exec;
+            return EtlJobExecution.builder()
+                    .id(exec.getId())
+                    .jobDefinitionId(exec.getJobDefinitionId())
+                    .jobName(exec.getJobName())
+                    .status(exec.getStatus())
+                    .startedAt(exec.getStartedAt())
+                    .triggeredBy(exec.getTriggeredBy())
+                    .rawPayloadDb(exec.getRawPayloadDb())
+                    .build();
         });
 
         etlJobService.executeJob(jobDefinitionId, "admin");
 
         ArgumentCaptor<EtlJobExecution> captor = ArgumentCaptor.forClass(EtlJobExecution.class);
-        verify(executionRepository).save(captor.capture());
+        verify(executionRepository, times(3)).save(captor.capture());
         EtlJobExecution saved = captor.getAllValues().get(0);
         assertThat(saved.getStatus()).isEqualTo(EtlJobStatus.STARTED);
         assertThat(saved.getTriggeredBy()).isEqualTo("admin");
